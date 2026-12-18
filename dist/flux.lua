@@ -256,33 +256,35 @@ end
 __modules["theme"] = function()
 local require = __require("theme")
 return {
-    bg        = Color3.fromRGB(18, 18, 22),
-    surface   = Color3.fromRGB(28, 28, 34),
-    surface2  = Color3.fromRGB(38, 38, 46),
-    surface3  = Color3.fromRGB(48, 48, 58),
-    border    = Color3.fromRGB(55, 55, 68),
+    bg        = Color3.fromRGB(11, 10, 13),    -- #0B0A0D
+    surface   = Color3.fromRGB(17, 16, 20),
+    surface2  = Color3.fromRGB(24, 22, 28),
+    surface3  = Color3.fromRGB(34, 32, 38),
+    border    = Color3.fromRGB(16, 15, 19),
+    outline   = Color3.fromRGB(0, 0, 0),
 
-    accent    = Color3.fromRGB(120, 90, 255),
-    accentHi  = Color3.fromRGB(150, 120, 255),
-    accentLo  = Color3.fromRGB(90, 65, 200),
+    accent    = Color3.fromRGB(230, 25, 65),   -- red from the screenshot
+    accentHi  = Color3.fromRGB(255, 45, 85),
+    accentLo  = Color3.fromRGB(170, 15, 45),
 
-    text      = Color3.fromRGB(240, 240, 245),
-    textDim   = Color3.fromRGB(150, 150, 165),
-    textMuted = Color3.fromRGB(100, 100, 115),
+    text      = Color3.fromRGB(255, 255, 255),
+    textDim   = Color3.fromRGB(180, 180, 190),
+    textMuted = Color3.fromRGB(110, 110, 120),
 
     success   = Color3.fromRGB(90, 200, 120),
     warning   = Color3.fromRGB(240, 180, 80),
-    danger    = Color3.fromRGB(230, 80, 80),
+    danger    = Color3.fromRGB(230, 25, 65),
 
-    radius    = UDim.new(0, 8),
-    radiusSm  = UDim.new(0, 5),
+    radius    = UDim.new(0, 0),
+    radiusSm  = UDim.new(0, 0),
     stroke    = 1,
+    outline   = 1,
 
     pad       = 8,
     padLg     = 14,
 
-    font      = Enum.Font.GothamMedium,
-    fontBold  = Enum.Font.GothamBold,
+    font      = Enum.Font.Tahoma,
+    fontBold  = Enum.Font.TahomaBold,
     textSize  = 14,
     textSm    = 12,
     textLg    = 16,
@@ -326,10 +328,10 @@ function Window.new(opts)
         ClipsDescendants = true,
         Parent = gui,
     })
-    Create("UICorner", { CornerRadius = Theme.radius, Parent = root })
+    -- Black outline
     Create("UIStroke", {
-        Color = Theme.border,
-        Thickness = Theme.stroke,
+        Color = Theme.outline,
+        Thickness = Theme.outline + 1,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         Parent = root,
     })
@@ -347,7 +349,7 @@ end
 function Window:_buildTitleBar()
     local bar = Create("Frame", {
         Name = "TitleBar",
-        Size = UDim2.new(1, 0, 0, 34),
+        Size = UDim2.new(1, 0, 0, 46), -- Taller header, no X button, no line
         BackgroundTransparency = 1,
         Parent = self.root,
     })
@@ -355,51 +357,17 @@ function Window:_buildTitleBar()
 
     Create("TextLabel", {
         Name = "Title",
-        Size = UDim2.new(1, -40, 1, 0),
+        Size = UDim2.new(1, -28, 1, 0),
         Position = UDim2.fromOffset(14, 0),
         BackgroundTransparency = 1,
         Text = self.title,
         TextColor3 = Theme.text,
         Font = Theme.fontBold,
-        TextSize = Theme.textSize,
+        TextSize = Theme.textLg,
         TextXAlignment = Enum.TextXAlignment.Left,
+        TextStrokeTransparency = 0,
+        TextStrokeColor3 = Theme.outline,
         Parent = bar,
-    })
-
-    local close = Create("TextButton", {
-        Name = "Close",
-        Size = UDim2.fromOffset(26, 26),
-        Position = UDim2.new(1, -32, 0, 4),
-        BackgroundColor3 = Theme.surface2,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "×",
-        TextColor3 = Theme.textDim,
-        Font = Theme.fontBold,
-        TextSize = 16,
-        Parent = bar,
-    })
-    Create("UICorner", { CornerRadius = Theme.radiusSm, Parent = close })
-
-    table.insert(self._conns, close.MouseEnter:Connect(function()
-        close.BackgroundColor3 = Theme.danger
-        close.TextColor3 = Theme.text
-    end))
-    table.insert(self._conns, close.MouseLeave:Connect(function()
-        close.BackgroundColor3 = Theme.surface2
-        close.TextColor3 = Theme.textDim
-    end))
-    table.insert(self._conns, close.MouseButton1Click:Connect(function()
-        self:Destroy()
-    end))
-
-    Create("Frame", {
-        Name = "Separator",
-        Size = UDim2.new(1, -24, 0, 1),
-        Position = UDim2.new(0, 12, 0, 34),
-        BackgroundColor3 = Theme.border,
-        BorderSizePixel = 0,
-        Parent = self.root,
     })
 end
 

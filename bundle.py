@@ -1,10 +1,8 @@
 import os
-import re
 
 SRC = os.path.join(os.path.dirname(__file__), "src")
 OUT = os.path.join(os.path.dirname(__file__), "dist", "flux.lua")
 
-# Order matters: dependencies first, init last
 ORDER = [
     "core/util.lua",
     "core/signal.lua",
@@ -56,10 +54,9 @@ def main():
         if not os.path.isfile(full):
             print(f"skip (missing): {rel}")
             continue
-        key = rel[:-4]  # strip .lua
+        key = rel[:-4]
         with open(full, "r", encoding="utf-8") as f:
             code = f.read()
-        # Wrap into a module function
         out_lines.append(f'__modules["{key}"] = function()\n')
         out_lines.append(f'local require = __require("{key}")\n')
         out_lines.append(code)
