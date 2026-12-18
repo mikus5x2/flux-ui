@@ -26,8 +26,8 @@ return {
     pad       = 8,
     padLg     = 14,
 
-    font      = Enum.Font.Tahoma,
-    fontBold  = Enum.Font.TahomaBold,
+    font      = Enum.Font.Legacy,
+    fontBold  = Enum.Font.Legacy,
     textSize  = 14,
     textSm    = 12,
     textLg    = 16,
