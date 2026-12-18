@@ -31,10 +31,9 @@ function Window.new(opts)
         ClipsDescendants = true,
         Parent = gui,
     })
-    Create("UICorner", { CornerRadius = Theme.radius, Parent = root })
     Create("UIStroke", {
-        Color = Theme.border,
-        Thickness = Theme.stroke,
+        Color = Theme.outline,
+        Thickness = Theme.outline + 1,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         Parent = root,
     })
@@ -52,7 +51,7 @@ end
 function Window:_buildTitleBar()
     local bar = Create("Frame", {
         Name = "TitleBar",
-        Size = UDim2.new(1, 0, 0, 34),
+        Size = UDim2.new(1, 0, 0, 46),
         BackgroundTransparency = 1,
         Parent = self.root,
     })
@@ -60,51 +59,17 @@ function Window:_buildTitleBar()
 
     Create("TextLabel", {
         Name = "Title",
-        Size = UDim2.new(1, -40, 1, 0),
+        Size = UDim2.new(1, -28, 1, 0),
         Position = UDim2.fromOffset(14, 0),
         BackgroundTransparency = 1,
         Text = self.title,
         TextColor3 = Theme.text,
         Font = Theme.fontBold,
-        TextSize = Theme.textSize,
+        TextSize = Theme.textLg,
         TextXAlignment = Enum.TextXAlignment.Left,
+        TextStrokeTransparency = 0,
+        TextStrokeColor3 = Theme.outline,
         Parent = bar,
-    })
-
-    local close = Create("TextButton", {
-        Name = "Close",
-        Size = UDim2.fromOffset(26, 26),
-        Position = UDim2.new(1, -32, 0, 4),
-        BackgroundColor3 = Theme.surface2,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "×",
-        TextColor3 = Theme.textDim,
-        Font = Theme.fontBold,
-        TextSize = 16,
-        Parent = bar,
-    })
-    Create("UICorner", { CornerRadius = Theme.radiusSm, Parent = close })
-
-    table.insert(self._conns, close.MouseEnter:Connect(function()
-        close.BackgroundColor3 = Theme.danger
-        close.TextColor3 = Theme.text
-    end))
-    table.insert(self._conns, close.MouseLeave:Connect(function()
-        close.BackgroundColor3 = Theme.surface2
-        close.TextColor3 = Theme.textDim
-    end))
-    table.insert(self._conns, close.MouseButton1Click:Connect(function()
-        self:Destroy()
-    end))
-
-    Create("Frame", {
-        Name = "Separator",
-        Size = UDim2.new(1, -24, 0, 1),
-        Position = UDim2.new(0, 12, 0, 34),
-        BackgroundColor3 = Theme.border,
-        BorderSizePixel = 0,
-        Parent = self.root,
     })
 end
 

@@ -1,41 +1,26 @@
 local Host = {}
 
-local function tryGethui()
-    if type(gethui) == "function" then
-        local ok, res = pcall(gethui)
-        if ok and typeof(res) == "Instance" then
-            return res, true
-        end
-    end
-    return nil, false
-end
-
-local function tryProtectGui(gui)
-    if syn and type(syn.protect_gui) == "function" then
-        local ok = pcall(syn.protect_gui, gui)
-        return ok
-    end
-    return false
-end
-
 function Host.resolveParent(gui)
-    local hui, isContainer = tryGethui()
-    if hui then
-        if isContainer then
-            return hui
-        else
-            gui.Parent = hui
-            return nil
+    if type(gethui) == "function" then
+        local ok, hui = pcall(gethui)
+        if ok and typeof(hui) == "Instance" then
+            if hui:IsA("Folder") or hui:IsA("CoreGui") then
+                return hui
+            end
+            local ok2 = pcall(function() gui.Parent = hui end)
+            if ok2 and gui.Parent == hui then
+                return nil
+            end
         end
     end
 
-    tryProtectGui(gui)
+    if syn and type(syn.protect_gui) == "function" then
+        pcall(syn.protect_gui, gui)
+    end
 
     local coreGui = game:GetService("CoreGui")
-    local ok = pcall(function()
-        gui.Parent = coreGui
-    end)
-    if ok and gui.Parent == coreGui then
+    local ok3 = pcall(function() gui.Parent = coreGui end)
+    if ok3 and gui.Parent == coreGui then
         return nil
     end
 

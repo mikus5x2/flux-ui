@@ -46,7 +46,9 @@ end
 """
 
 FOOTER = """
-return __require("init")("./init")
+local Flux = __require("init")("./init")
+Flux.CreateWindow({ Title = "Flux", Size = UDim2.fromOffset(480, 320) })
+return Flux
 """
 
 def main():
