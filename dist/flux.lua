@@ -201,42 +201,27 @@ __modules["core/host"] = function()
 local require = __require("core/host")
 local Host = {}
 
-local function tryGethui()
-    if type(gethui) == "function" then
-        local ok, res = pcall(gethui)
-        if ok and typeof(res) == "Instance" then
-            return res, true
-        end
-    end
-    return nil, false
-end
-
-local function tryProtectGui(gui)
-    if syn and type(syn.protect_gui) == "function" then
-        local ok = pcall(syn.protect_gui, gui)
-        return ok
-    end
-    return false
-end
-
 function Host.resolveParent(gui)
-    local hui, isContainer = tryGethui()
-    if hui then
-        if isContainer then
-            return hui
-        else
-            gui.Parent = hui
-            return nil
+    if type(gethui) == "function" then
+        local ok, hui = pcall(gethui)
+        if ok and typeof(hui) == "Instance" then
+            if hui:IsA("Folder") or hui:IsA("CoreGui") then
+                return hui
+            end
+            local ok2 = pcall(function() gui.Parent = hui end)
+            if ok2 and gui.Parent == hui then
+                return nil
+            end
         end
     end
 
-    tryProtectGui(gui)
+    if syn and type(syn.protect_gui) == "function" then
+        pcall(syn.protect_gui, gui)
+    end
 
     local coreGui = game:GetService("CoreGui")
-    local ok = pcall(function()
-        gui.Parent = coreGui
-    end)
-    if ok and gui.Parent == coreGui then
+    local ok3 = pcall(function() gui.Parent = coreGui end)
+    if ok3 and gui.Parent == coreGui then
         return nil
     end
 
@@ -328,10 +313,9 @@ function Window.new(opts)
         ClipsDescendants = true,
         Parent = gui,
     })
-    Create("UICorner", { CornerRadius = Theme.radius, Parent = root })
     Create("UIStroke", {
-        Color = Theme.border,
-        Thickness = Theme.stroke,
+        Color = Theme.outline,
+        Thickness = Theme.outline + 1,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         Parent = root,
     })
@@ -349,7 +333,7 @@ end
 function Window:_buildTitleBar()
     local bar = Create("Frame", {
         Name = "TitleBar",
-        Size = UDim2.new(1, 0, 0, 34),
+        Size = UDim2.new(1, 0, 0, 46),
         BackgroundTransparency = 1,
         Parent = self.root,
     })
@@ -357,51 +341,17 @@ function Window:_buildTitleBar()
 
     Create("TextLabel", {
         Name = "Title",
-        Size = UDim2.new(1, -40, 1, 0),
+        Size = UDim2.new(1, -28, 1, 0),
         Position = UDim2.fromOffset(14, 0),
         BackgroundTransparency = 1,
         Text = self.title,
         TextColor3 = Theme.text,
         Font = Theme.fontBold,
-        TextSize = Theme.textSize,
+        TextSize = Theme.textLg,
         TextXAlignment = Enum.TextXAlignment.Left,
+        TextStrokeTransparency = 0,
+        TextStrokeColor3 = Theme.outline,
         Parent = bar,
-    })
-
-    local close = Create("TextButton", {
-        Name = "Close",
-        Size = UDim2.fromOffset(26, 26),
-        Position = UDim2.new(1, -32, 0, 4),
-        BackgroundColor3 = Theme.surface2,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "×",
-        TextColor3 = Theme.textDim,
-        Font = Theme.fontBold,
-        TextSize = 16,
-        Parent = bar,
-    })
-    Create("UICorner", { CornerRadius = Theme.radiusSm, Parent = close })
-
-    table.insert(self._conns, close.MouseEnter:Connect(function()
-        close.BackgroundColor3 = Theme.danger
-        close.TextColor3 = Theme.text
-    end))
-    table.insert(self._conns, close.MouseLeave:Connect(function()
-        close.BackgroundColor3 = Theme.surface2
-        close.TextColor3 = Theme.textDim
-    end))
-    table.insert(self._conns, close.MouseButton1Click:Connect(function()
-        self:Destroy()
-    end))
-
-    Create("Frame", {
-        Name = "Separator",
-        Size = UDim2.new(1, -24, 0, 1),
-        Position = UDim2.new(0, 12, 0, 34),
-        BackgroundColor3 = Theme.border,
-        BorderSizePixel = 0,
-        Parent = self.root,
     })
 end
 
@@ -466,4 +416,6 @@ end
 return Flux
 end
 
-return __require("init")("./init")
+local Flux = __require("init")("./init")
+Flux.CreateWindow({ Title = "Flux", Size = UDim2.fromOffset(480, 320) })
+return Flux
